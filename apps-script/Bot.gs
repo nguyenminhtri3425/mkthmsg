@@ -334,6 +334,7 @@ function pushDashboard_(items, by, from) {
   try {
     applyConfig_();
     var state = loadState_(), today = today_();
+    if (!Object.keys(state.months).length) state = initState_(); // dashboard chưa đọc Sheet lần nào: đọc trước rồi mới ghi việc từ bot
     items.forEach(function (it) {
       if (!it) return;
       var x = MktBot.itemToTask(it, today), t = MktOps.normTask(x.task);

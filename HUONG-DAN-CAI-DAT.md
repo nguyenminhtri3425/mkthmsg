@@ -106,7 +106,11 @@ Bấm link tham gia → **Start** → chọn đúng tên mình. Xong. Ai chọn 
 | 14:00 | Việc hạn hôm nay chưa xong. |
 | Thứ Sáu 15:00 | Tổng kết tuần gửi trưởng phòng. |
 
-Tùy chỉnh trong Thuộc tính tập lệnh: `TG_DAYS` (ngày nhắc, `1-5` = T2–T6, `1-6` = T2–T7), `TG_HOURS` (mặc định `7-16`), `TG_STALE` (số ngày chưa cập nhật thì hỏi lại, mặc định 2), `TG_BOSS`.
+Nhắc từ thứ Hai đến thứ Bảy.
+
+Dashboard đọc **cả** tab `Việc` lẫn các tab Content / Design Order / Workplan. Việc đã có trong Content thì không cần giao lại trên bot, để khỏi hiện 2 dòng.
+
+Tùy chỉnh trong Thuộc tính tập lệnh: `TG_DAYS` (ngày nhắc, mặc định `1-6` = T2–T7; `1-5` = bỏ thứ Bảy), `TG_HOURS` (mặc định `7-16`), `TG_STALE` (số ngày chưa cập nhật thì hỏi lại, mặc định 2), `TG_BOSS`.
 
 ### Khi cần
 

@@ -194,6 +194,9 @@ test('bot: cài đặt, kết nối, giao việc, gửi duyệt, duyệt, nhắc
   // ngoài giờ: im lặng
   E.setNow('2026-12-11T10:00:00Z'); E.sent.length = 0; E.run('botNhac()');
   assert.equal(E.sent.length, 0);
+  // Chủ nhật: im lặng
+  E.setNow('2026-12-13T01:00:00Z'); E.sent.length = 0; E.run('botNhac()');
+  assert.equal(E.sent.length, 0);
 
   // Dashboard đổi trạng thái → ghi lại tab Việc + báo người làm
   const cur = E.state().months['2026-12'].find((x) => x.id === 'viec-2');

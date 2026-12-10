@@ -63,5 +63,6 @@ Danh sách, bí danh, khoa, màu, từ khóa sửa ở các tab `CẤU HÌNH - T
   - Việc giao miệng (không qua Tele): ai đó thêm dòng tay vào tab việc đó trên Drive; bot cũng nhắc những dòng này.
   - Đã làm: `src/bot.js` (logic, test được) + `apps-script/Bot.gs`. Bot hỏi tin mới mỗi phút (getUpdates), không mở web app cho người lạ, nên dashboard vẫn chạy dưới tài khoản người mở. Tham gia bằng link có mã (`TG_JOIN`), chỉ chat riêng.
   - Tab `Việc` là nguồn trạng thái của việc giao qua bot; dashboard đổi trạng thái thì ghi ngược lại tab `Việc` (tab này không phải tab team điền theo mẫu cũ).
-  - Chưa chốt: dashboard có còn đọc Content / Design Order / Workplan nữa không; nhắc cả thứ Bảy không (`TG_DAYS`, đang để T2–T6).
+  - Nhắc **T2–T7** (`TG_DAYS` mặc định `1-6`), giờ 7:00–16:00.
+  - Dashboard đọc **cả** tab `Việc` lẫn Content / Design Order / Workplan (chủ dự án chốt). Việc đã có trong Content thì không giao lại trên bot để tránh trùng.
 - **Khoa Dược**: thêm sau khi chủ dự án báo.

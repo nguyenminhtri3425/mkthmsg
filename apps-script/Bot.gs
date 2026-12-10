@@ -7,12 +7,12 @@
  *
  * - Tab "Việc": bot ghi việc giao trên Tele; team thêm tay việc giao miệng (ID để trống, bot tự điền).
  * - Tab "CẤU HÌNH - Telegram": ai đã kết nối bot (Tên ↔ Telegram ID). Bot tự ghi khi mọi người bấm link tham gia.
- * - Nhắc việc chỉ trong giờ làm (TG_HOURS, mặc định 7-16) và ngày làm (TG_DAYS, mặc định 1-5 = T2–T6).
+ * - Nhắc việc chỉ trong giờ làm (TG_HOURS, mặc định 7-16) và ngày làm (TG_DAYS, mặc định 1-6 = T2–T7).
  *
  * Script Properties:
  *   TG_TOKEN   Bắt buộc. Token từ @BotFather. Chỉ dán ở đây, không dán vào code, chat hay Sheet.
  *   TG_BOSS    Tên trưởng phòng (mặc định "Linh"): duyệt được mọi việc, nhận tổng kết tuần.
- *   TG_DAYS    Ngày gửi nhắc, 0 = CN … 6 = T7. Ví dụ "1-5" hoặc "1-6".
+ *   TG_DAYS    Ngày gửi nhắc, 0 = CN … 6 = T7. Mặc định "1-6" (T2–T7); "1-5" = bỏ thứ Bảy.
  *   TG_HOURS   Khung giờ nhắc, ví dụ "7-16".
  *   TG_STALE   Số ngày không cập nhật thì hỏi lại (mặc định 2).
  *   TG_JOIN, TG_OFFSET, TG_SENT_*  Bot tự quản lý, không cần sửa.
@@ -387,7 +387,7 @@ function onceToday_(kind) {
 /** Trigger mỗi giờ: nhận việc thêm tay, nhắc sáng / chiều, tổng kết tuần. */
 function botNhac() {
   var now = new Date(), h = +Utilities.formatDate(now, TZ_, 'H'), dow = +Utilities.formatDate(now, TZ_, 'u') % 7; // u: 1=T2 … 7=CN
-  if (!inRange_(dow, cfg_('TG_DAYS', '1-5'))) return;
+  if (!inRange_(dow, cfg_('TG_DAYS', '1-6'))) return;
   var hours = cfg_('TG_HOURS', '7-16').split('-').map(Number);
   if (h < hours[0] || h >= hours[1]) return;
 

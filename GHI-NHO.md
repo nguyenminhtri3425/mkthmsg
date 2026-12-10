@@ -54,5 +54,6 @@ Danh sách, bí danh, khoa, màu, từ khóa sửa ở các tab `CẤU HÌNH - T
 
 ## Việc để sau
 
-- **Bot Telegram giao việc + Google Calendar**: chủ dự án dặn làm sau. Nhắc việc trong giờ làm 7:00–16:00. Token sẽ dán vào Script Properties `TG_TOKEN` / `TG_SECRET`.
+- **Bot Telegram giao việc + Google Calendar**: chủ dự án dặn làm sau. Nhắc việc trong giờ làm 7:00–16:00.
+  - Bot **chỉ đẩy số liệu về dashboard** (nhân viên bấm Đang làm / Xong / gửi link → đổi trạng thái task trên dashboard). **Không** làm màn hình theo dõi Telegram riêng cho trưởng phòng (chủ dự án đã bỏ ý này). Token sẽ dán vào Script Properties `TG_TOKEN` / `TG_SECRET`.
 - **Khoa Dược**: thêm sau khi chủ dự án báo.

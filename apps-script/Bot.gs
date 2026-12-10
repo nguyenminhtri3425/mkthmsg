@@ -338,10 +338,13 @@ function pushDashboard_(items, by, from) {
     items.forEach(function (it) {
       if (!it) return;
       var x = MktBot.itemToTask(it, today), t = MktOps.normTask(x.task);
+      var tmp = 'viec-r' + it.row; // tên tạm khi dòng thêm tay chưa có ID (đồng bộ trước khi bot điền ID)
+      var same = function (o) { return o.id === t.id || o.id === tmp; };
       // việc đổi hạn sang tháng khác: bỏ bản cũ
-      Object.keys(state.months).forEach(function (k) { if (k !== x.m) state.months[k] = state.months[k].filter(function (o) { return o.id !== t.id; }); });
+      Object.keys(state.months).forEach(function (k) { if (k !== x.m) state.months[k] = state.months[k].filter(function (o) { return !same(o); }); });
       var list = state.months[x.m] = state.months[x.m] || [];
-      var cur = null; for (var i = 0; i < list.length; i++) if (list[i].id === t.id) { cur = list[i]; break; }
+      var cur = null; for (var i = 0; i < list.length; i++) if (same(list[i])) { cur = list[i]; break; }
+      if (cur) list.splice(i + 1).forEach(function (o) { if (!same(o)) list.push(o); }); // bỏ bản trùng còn lại
       if (cur) {
         t.cm = cur.cm || []; t.hist = cur.hist || []; t.pr = cur.pr || t.pr; t.rev = (cur.rev || 0) + 1;
         if (cur.s !== t.s) { t.hist = t.hist.concat([{ at: new Date().toISOString(), f: from || cur.s, to: t.s, by: by || 'Tele' }]).slice(-30); }

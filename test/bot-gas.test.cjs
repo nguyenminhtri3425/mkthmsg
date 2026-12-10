@@ -249,3 +249,22 @@ test('NGUON mặc định "tele": dashboard chỉ tính việc ở tab Việc, b
   E.props.NGUON = 'tat-ca';
   assert.equal(E.run('onlyTele_()'), false);
 });
+
+test('dòng thêm tay: đồng bộ trước khi bot điền ID không làm trùng việc trên dashboard', () => {
+  const E = makeEnv('2026-12-10T15:00:00Z'); // 22:00 tối
+  E.run('caiDatBot()');
+  E.ss.getSheetByName('Việc').appendRow(['', '[TEST] Nhắc hạn hôm nay', 'Tiên', 'Tiên', '', '2026-12-11', 'Chưa làm', '', '', '', '', '']);
+  E.ss.getSheetByName('Việc').appendRow(['', '[TEST] Nhắc trễ hạn', 'Tiên', 'Tiên', '', '2026-12-09', 'Đang làm', '', '', '', '', '']);
+  let ids = E.run('apiSync_()').state.months['2026-12'].map((t) => t.id).sort().join(',');
+  assert.equal(ids, 'viec-r2,viec-r3');
+  E.setNow('2026-12-11T00:10:00Z'); // 7:10 sáng: bot điền ID 1, 2
+  E.run('botNhac()');
+  ids = E.state().months['2026-12'].map((t) => t.id).sort().join(',');
+  assert.equal(ids, 'viec-1,viec-2');
+  ids = E.run('apiSync_()').state.months['2026-12'].map((t) => t.id).sort().join(',');
+  assert.equal(ids, 'viec-1,viec-2');
+  // trường hợp ngược: state còn tên tạm, đồng bộ (không qua bot) cũng đổi sang ID thật
+  E.run(`(function(){ var s = loadState_(); s.months['2026-12'].forEach(function (t) { if (t.id === 'viec-1') t.id = 'viec-r2'; }); saveState_(s); })()`);
+  ids = E.run('apiSync_()').state.months['2026-12'].map((t) => t.id).sort().join(',');
+  assert.equal(ids, 'viec-1,viec-2');
+});

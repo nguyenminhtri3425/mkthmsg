@@ -368,6 +368,7 @@ function mergeFromSheet_(list, parsed) {
     ['c', 'q', 'link', 'note', 'outs', 'plat', 'eff', 'with', 'by', 'fmt'].forEach(function (f) { if (p[f] != null && p[f] !== '' && JSON.stringify(cur[f]) !== JSON.stringify(p[f])) { cur[f] = p[f]; changed = true; } });
     if (p.d.length && JSON.stringify(cur.d) !== JSON.stringify(p.d) && cur.src && (/^(Sheet|Tab (Content|Design Order|Workplan))/.test(cur.src) || /^(tab\s*)?đ[ầa]u\s*ra/i.test(cur.src))) { cur.d = p.d; changed = true; }
     if (/^Tab Việc/.test(p.src || '')) { // tab "Việc" là nguồn chính của trạng thái, hạn, người giao
+      if (cur.id !== p.id && /^viec-r/.test(cur.id) && !/^viec-r/.test(p.id)) { cur.id = p.id; changed = true; } // bot vừa điền ID
       if (cur.s !== p.s) { cur.s = p.s; changed = true; }
       ['by', 'due', 'p'].forEach(function (f) { if (p[f] != null && cur[f] !== p[f]) { cur[f] = p[f]; changed = true; } });
       if (JSON.stringify(cur.d) !== JSON.stringify(p.d)) { cur.d = p.d; changed = true; }

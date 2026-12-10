@@ -56,4 +56,10 @@ Danh sách, bí danh, khoa, màu, từ khóa sửa ở các tab `CẤU HÌNH - T
 
 - **Bot Telegram giao việc + Google Calendar**: chủ dự án dặn làm sau. Nhắc việc trong giờ làm 7:00–16:00.
   - Bot **chỉ đẩy số liệu về dashboard** (nhân viên bấm Đang làm / Xong / gửi link → đổi trạng thái task trên dashboard). **Không** làm màn hình theo dõi Telegram riêng cho trưởng phòng (chủ dự án đã bỏ ý này). Token sẽ dán vào Script Properties `TG_TOKEN` / `TG_SECRET`.
+  - Luồng: giao việc trên Tele → bot nhắc (7:00–16:00) → người làm bấm nút đổi trạng thái → ghi vào tab riêng → dashboard đọc.
+  - **Ai trong team cũng được giao việc** qua bot (không chỉ trưởng phòng).
+  - **Mục đích chính của bot là nhắc việc**, dashboard là phụ (chủ dự án chốt).
+  - Team giao việc **trên Tele**; bot ghi task vào một tab việc riêng trên Google Sheet, dashboard đọc từ đó.
+  - Việc giao miệng (không qua Tele): ai đó thêm dòng tay vào tab việc đó trên Drive; bot cũng nhắc những dòng này.
+  - Chưa chốt: dashboard có còn đọc Content / Design Order / Workplan nữa không.
 - **Khoa Dược**: thêm sau khi chủ dự án báo.

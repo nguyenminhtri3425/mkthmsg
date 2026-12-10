@@ -1,197 +1,19 @@
-<!DOCTYPE html>
-<html lang="vi">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>HMSG · Theo dõi Telegram (demo)</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<!--
-  BẢN DEMO — DỮ LIỆU GIẢ. Mô phỏng: nhân viên bấm nút trong bot Telegram → sự kiện đẩy lên màn hình theo dõi của trưởng phòng.
-  Khi làm bot thật, mỗi lần bấm nút bot (Apps Script doPost, webhook Telegram) ghi 1 dòng sự kiện đúng cấu trúc EVENT bên dưới
-  vào tab ẩn "_tele_log", rồi màn hình này đọc lại mỗi vài giây. Phần giao diện giữ nguyên.
-
-  EVENT = {
-    ts:     "2026-12-10T08:15:00+07:00",   // thời điểm
-    who:    "Tiên",                        // tên trong CẤU HÌNH - Thành viên (bot tra theo Telegram chat_id)
-    act:    "doing" | "done" | "link" | "late" | "review" | "help" | "assign" | "approve" | "reject" | "remind",
-    task:   { id, t, khoa, due },          // việc trên dashboard
-    link:   "https://…",                   // khi gửi link bài
-    note:   "…",                           // lý do trễ, câu hỏi…
-    by:     "Linh"                         // người giao / duyệt (với assign, approve, reject)
-  }
--->
-<style>
-:root{
-  color-scheme: light dark;
-  --bg: light-dark(#f5f8fb,#0f1620); --card: light-dark(#fff,#162130); --card-2: light-dark(#eef3f8,#1d2a3b);
-  --line: light-dark(#e1e8f0,#2a3a4e); --ink: light-dark(#14243a,#e8f0f8); --ink-2: light-dark(#4d6079,#b3c3d6); --ink-3: light-dark(#8596ab,#7d8fa5);
-  --brand: light-dark(#0b5cab,#6fb0ee); --brand-soft: light-dark(#e3effb,#1b3350); --teal: light-dark(#0f9c9a,#5fd0cb);
-  --done:#1f9d55; --doing:#f2c200; --review:#3b82f6; --wait:#f08c00; --cancel:#e4002b; --todo:#c9c9c9;
-  --t-green: light-dark(#e3f6eb,#16301f); --t-yellow: light-dark(#fff6d6,#33290d); --t-red: light-dark(#fde7ea,#3a1a20); --t-blue: light-dark(#eaf0fb,#1f2638);
-  --tg-bg: light-dark(#cfe0c8,#0e1621); --tg-in: light-dark(#fff,#182533); --tg-out: light-dark(#e1fec6,#2b5278); --tg-head: light-dark(#527da3,#17212b); --tg-btn: light-dark(rgba(80,120,160,.18),rgba(100,140,180,.22));
-  --shadow: light-dark(0 1px 2px rgba(20,50,90,.06),0 1px 2px rgba(0,0,0,.3)); --shadow-lg: light-dark(0 14px 40px rgba(20,50,90,.14),0 12px 40px rgba(0,0,0,.5));
-  font-family:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; font-size:14px; color:var(--ink); background:var(--bg);
-}
-*{box-sizing:border-box} body{margin:0} button{font:inherit;cursor:pointer}
-.top{display:flex;align-items:center;gap:14px;padding:14px 22px;background:linear-gradient(110deg,#072f5c,#0b5cab 55%,#2a8fd0);color:#fff;flex-wrap:wrap}
-.logo{width:38px;height:38px;border-radius:11px;background:rgba(255,255,255,.16);display:grid;place-items:center;font-weight:800}
-.top h1{font-size:17px;margin:0;font-weight:700} .top small{opacity:.8;display:block;font-size:12px}
-.pill{border-radius:99px;padding:4px 10px;font-size:12px;font-weight:600;background:rgba(255,255,255,.16)}
-.pill.warn{background:#ffd54a;color:#3a2a00}
-.sp{flex:1}
-.clock{font-variant-numeric:tabular-nums;font-size:22px;font-weight:700;letter-spacing:.5px}
-.ctl{display:flex;gap:6px;align-items:center}
-.ctl button,.ctl select{border:0;border-radius:9px;padding:7px 11px;background:rgba(255,255,255,.16);color:#fff;font-weight:600}
-.ctl select option{color:#000}
-.ctl button:hover{background:rgba(255,255,255,.26)}
-.wrap{display:grid;grid-template-columns:380px 1fr;gap:20px;padding:20px 22px;max-width:1500px;margin:0 auto}
-@media (max-width:1000px){.wrap{grid-template-columns:1fr}}
-
-/* ---- Điện thoại / Telegram ---- */
-.phone-col h2,.mon h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3);margin:2px 0 10px;font-weight:700}
-.who{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
-.who button{border:1px solid var(--line);background:var(--card);color:var(--ink-2);border-radius:99px;padding:4px 10px 4px 4px;display:flex;align-items:center;gap:6px;font-size:12.5px}
-.who button.on{border-color:var(--brand);color:var(--brand);background:var(--brand-soft);font-weight:600}
-.who .unread{background:#e4572e;color:#fff;border-radius:99px;font-size:10.5px;padding:0 6px;font-weight:700}
-.phone{border-radius:34px;padding:10px;background:#111;box-shadow:var(--shadow-lg);height:720px;display:flex}
-.screen{border-radius:26px;overflow:hidden;display:flex;flex-direction:column;flex:1;background:var(--tg-bg)}
-.tg-head{background:var(--tg-head);color:#fff;padding:12px 14px;display:flex;align-items:center;gap:10px}
-.tg-head .av{width:36px;height:36px;border-radius:50%;background:#0b5cab;display:grid;place-items:center;font-weight:800;font-size:13px}
-.tg-head b{display:block;font-size:14.5px} .tg-head span{font-size:12px;opacity:.75}
-.chat{flex:1;overflow-y:auto;padding:12px 10px;display:flex;flex-direction:column;gap:6px;scroll-behavior:smooth}
-.msg{max-width:86%;padding:7px 10px 5px;border-radius:12px;box-shadow:0 1px 1px rgba(0,0,0,.12);line-height:1.42;white-space:pre-wrap;word-wrap:break-word;font-size:13.5px}
-.msg.in{background:var(--tg-in);align-self:flex-start;border-bottom-left-radius:4px}
-.msg.out{background:var(--tg-out);align-self:flex-end;border-bottom-right-radius:4px}
-.msg time{display:block;text-align:right;font-size:10.5px;color:var(--ink-3);margin-top:2px}
-.msg a{color:var(--brand);word-break:break-all}
-.kb{display:grid;grid-template-columns:1fr 1fr;gap:4px;max-width:86%;align-self:flex-start;margin-top:-2px}
-.kb button{border:0;border-radius:8px;padding:7px 6px;background:var(--tg-btn);color:light-dark(#2d5a85,#cfe3f7);font-weight:600;font-size:12.5px;backdrop-filter:blur(4px)}
-.kb button:hover{filter:brightness(1.08)} .kb button:disabled{opacity:.45;cursor:default}
-.kb .full{grid-column:1/-1}
-.day{align-self:center;background:rgba(0,0,0,.18);color:#fff;border-radius:99px;font-size:11.5px;padding:2px 10px;margin:4px 0}
-.tg-input{display:flex;gap:6px;padding:8px;background:var(--tg-in);align-items:center}
-.tg-input input{flex:1;border:0;background:transparent;color:var(--ink);font:inherit;padding:8px;outline:none}
-.tg-input button{border:0;background:var(--brand);color:#fff;border-radius:50%;width:34px;height:34px;font-weight:800}
-.cmds{display:flex;gap:4px;padding:0 8px 8px;background:var(--tg-in);flex-wrap:wrap}
-.cmds button{border:1px solid var(--line);background:transparent;color:var(--brand);border-radius:7px;padding:3px 8px;font-size:12px}
-
-/* ---- Màn hình trưởng phòng ---- */
-.mon{display:flex;flex-direction:column;gap:16px;min-width:0}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:16px}
-.tiles{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
-@media (max-width:1300px){.tiles{grid-template-columns:repeat(3,1fr)}}
-.tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;box-shadow:var(--shadow);position:relative;overflow:hidden}
-.tile b{font-size:26px;display:block;font-variant-numeric:tabular-nums;line-height:1.1} .tile span{color:var(--ink-2);font-size:12.5px}
-.tile i{position:absolute;left:0;top:0;bottom:0;width:4px}
-.tile.bump{animation:bump .6s}
-@keyframes bump{0%{transform:scale(1)}30%{transform:scale(1.04)}100%{transform:scale(1)}}
-.grid2{display:grid;grid-template-columns:1.25fr 1fr;gap:16px}
-@media (max-width:1300px){.grid2{grid-template-columns:1fr}}
-.card h3{margin:0 0 12px;font-size:15px;display:flex;align-items:center;gap:8px}
-.card h3 .n{background:var(--card-2);border-radius:99px;font-size:12px;padding:1px 8px;color:var(--ink-2)}
-.live{width:8px;height:8px;border-radius:50%;background:#e4002b;box-shadow:0 0 0 0 rgba(228,0,43,.6);animation:pulse 1.6s infinite}
-@keyframes pulse{70%{box-shadow:0 0 0 8px rgba(228,0,43,0)}100%{box-shadow:0 0 0 0 rgba(228,0,43,0)}}
-.feed{display:flex;flex-direction:column;gap:2px;max-height:520px;overflow-y:auto}
-.ev{display:grid;grid-template-columns:44px 30px 1fr;gap:10px;align-items:start;padding:9px 8px;border-radius:10px}
-.ev.new{animation:flash 1.8s}
-@keyframes flash{0%{background:var(--brand-soft)}100%{background:transparent}}
-.ev time{color:var(--ink-3);font-size:12px;font-variant-numeric:tabular-nums;padding-top:6px}
-.av{width:30px;height:30px;border-radius:50%;color:#fff;display:inline-grid;vertical-align:middle;place-items:center;font-size:12px;font-weight:700;flex:none}
-.ev p{margin:0;line-height:1.45} .ev small{color:var(--ink-3);display:block;margin-top:2px}
-.ev a{color:var(--brand);font-size:12.5px}
-.chip{display:inline-block;border-radius:6px;padding:1px 7px;font-size:11.5px;font-weight:600;margin-right:4px;vertical-align:1px}
-.st{color:#fff} .st.doing{background:var(--doing);color:#3a2f00} .st.done{background:var(--done)} .st.review{background:var(--review)} .st.wait{background:var(--wait)} .st.help{background:#e4572e} .st.assign{background:#5b7393} .st.reject{background:var(--cancel)} .st.remind{background:#8596ab} .st.approve{background:var(--done)}
-.kh{background:var(--card-2);color:var(--ink-2)}
-.board{width:100%;border-collapse:collapse}
-.board td{padding:8px 6px;border-top:1px solid var(--line);vertical-align:middle}
-.board tr:first-child td{border-top:0}
-.board .nm{display:flex;align-items:center;gap:8px;font-weight:600;white-space:nowrap}
-.board .nm small{display:block;font-weight:400;color:var(--ink-3);font-size:11.5px}
-.board .cur{color:var(--ink-2);font-size:13px}
-.board .ago{white-space:nowrap;text-align:right;font-size:12px;color:var(--ink-3)}
-.board .ago.quiet{color:#c2410c;font-weight:600}
-.bar{display:flex;height:6px;border-radius:99px;overflow:hidden;background:var(--card-2);width:90px}
-.bar i{display:block}
-.act{display:flex;flex-direction:column;gap:10px}
-.todo-item{border:1px solid var(--line);border-left:4px solid var(--review);border-radius:10px;padding:10px 12px}
-.todo-item.late{border-left-color:var(--wait)} .todo-item.help{border-left-color:#e4572e}
-.todo-item p{margin:0 0 8px;line-height:1.45}
-.todo-item .btns{display:flex;gap:6px;flex-wrap:wrap}
-.todo-item button{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:5px 10px;font-size:12.5px;color:var(--ink)}
-.todo-item button.ok{background:var(--done);border-color:var(--done);color:#fff}
-.todo-item button.no{color:var(--cancel)}
-.empty{color:var(--ink-3);text-align:center;padding:18px 0}
-.assign-form{display:grid;grid-template-columns:96px minmax(0,1fr) 74px auto;gap:8px}
-@media (max-width:700px){.assign-form{grid-template-columns:1fr}}
-.assign-form select,.assign-form input{min-width:0;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:9px;padding:8px 10px;font:inherit}
-.assign-form button{border:0;background:var(--brand);color:#fff;border-radius:9px;padding:8px 14px;font-weight:600}
-.note{font-size:12.5px;color:var(--ink-3);margin:8px 0 0}
-.off{background:var(--t-yellow);color:light-dark(#6b5200,#f3d572);border-radius:10px;padding:8px 12px;font-size:13px;display:none}
-.off.on{display:block}
-</style>
-</head>
-<body>
-<header class="top">
-  <div class="logo">HM</div>
-  <div><h1>Theo dõi cập nhật Telegram</h1><small>Màn hình của trưởng phòng · Phòng Marketing HMSG</small></div>
-  <span class="pill warn">BẢN DEMO · dữ liệu giả</span>
-  <span class="pill">Giờ làm 7:00 – 16:00</span>
-  <div class="sp"></div>
-  <div class="clock" id="clock">07:00</div>
-  <div class="ctl">
-    <button id="play">⏸ Tạm dừng</button>
-    <select id="speed" title="Tốc độ mô phỏng"><option value="900">Chậm</option><option value="350" selected>Vừa</option><option value="120">Nhanh</option></select>
-    <button id="reset">↺ Làm lại</button>
-  </div>
-</header>
-
-<main class="wrap">
-  <section class="phone-col">
-    <h2>Điện thoại nhân viên (bấm thử)</h2>
-    <div class="who" id="who"></div>
-    <div class="phone"><div class="screen">
-      <div class="tg-head"><div class="av">HM</div><div><b>HMSG MKT Bot</b><span id="tgsub">bot</span></div></div>
-      <div class="chat" id="chat"></div>
-      <div class="cmds"><button data-cmd="/viec">/viec</button><button data-cmd="/xong">/xong</button><button data-cmd="/tre">/tre</button><button data-cmd="/hotro">/hotro</button></div>
-      <form class="tg-input" id="form"><input id="inp" placeholder="Gõ tin nhắn hoặc dán link bài…" autocomplete="off"><button>➤</button></form>
-    </div></div>
-  </section>
-
-  <section class="mon">
-    <div class="off" id="off">Ngoài giờ làm việc: bot không nhắc việc, chỉ ghi nhận khi nhân viên tự cập nhật.</div>
-    <div class="tiles" id="tiles"></div>
-    <div class="grid2">
-      <div class="card">
-        <h3><span class="live"></span> Cập nhật trực tiếp <span class="n" id="feedn">0</span></h3>
-        <div class="feed" id="feed"><div class="empty">Chưa có cập nhật. Bot gửi danh sách việc lúc 7:30.</div></div>
-      </div>
-      <div style="display:flex;flex-direction:column;gap:16px;min-width:0">
-        <div class="card">
-          <h3>Cần chị Linh xử lý <span class="n" id="actn">0</span></h3>
-          <div class="act" id="act"></div>
-        </div>
-        <div class="card">
-          <h3>Giao việc qua Telegram</h3>
-          <form class="assign-form" id="assign">
-            <select id="aWho"></select>
-            <input id="aTask" placeholder="Nội dung việc, ví dụ: Bài ca bệnh thay khớp háng">
-            <input id="aDue" placeholder="Hạn: 12/12">
-            <button>Giao</button>
-          </form>
-          <p class="note">Việc giao ở đây được bot nhắn thẳng cho người nhận và thêm vào dashboard.</p>
-        </div>
-      </div>
-    </div>
-    <div class="card">
-      <h3>Tình hình từng người hôm nay</h3>
-      <table class="board" id="board"></table>
-    </div>
-  </section>
-</main>
-
-<script>
+/*
+ * HMSG · Màn hình theo dõi Telegram (demo) — xử lý.
+ * BẢN DEMO — DỮ LIỆU GIẢ. Mô phỏng: nhân viên bấm nút trong bot Telegram → sự kiện đẩy lên màn hình theo dõi của trưởng phòng.
+ * Khi làm bot thật, mỗi lần bấm nút bot (Apps Script doPost, webhook Telegram) ghi 1 dòng sự kiện đúng cấu trúc EVENT bên dưới
+ * vào tab ẩn "_tele_log", rồi màn hình này đọc lại mỗi vài giây. Phần giao diện giữ nguyên.
+ *
+ * EVENT = {
+ * ts:     "2026-12-10T08:15:00+07:00",   // thời điểm
+ * who:    "Tiên",                        // tên trong CẤU HÌNH - Thành viên (bot tra theo Telegram chat_id)
+ * act:    "doing" | "done" | "link" | "late" | "review" | "help" | "assign" | "approve" | "reject" | "remind",
+ * task:   { id, t, khoa, due },          // việc trên dashboard
+ * link:   "https://…",                   // khi gửi link bài
+ * note:   "…",                           // lý do trễ, câu hỏi…
+ * by:     "Linh"                         // người giao / duyệt (với assign, approve, reject)
+ * }
+ */
 (function () {
   'use strict';
   /* ---------------- Dữ liệu giả ---------------- */
@@ -442,6 +264,3 @@
 
   reset(); play();
 })();
-</script>
-</body>
-</html>

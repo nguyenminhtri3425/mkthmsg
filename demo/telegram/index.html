@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HMSG · Theo dõi Telegram (demo)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="logo">HM</div>
+  <div><h1>Theo dõi cập nhật Telegram</h1><small>Màn hình của trưởng phòng · Phòng Marketing HMSG</small></div>
+  <span class="pill warn">BẢN DEMO · dữ liệu giả</span>
+  <span class="pill">Giờ làm 7:00 – 16:00</span>
+  <div class="sp"></div>
+  <div class="clock" id="clock">07:00</div>
+  <div class="ctl">
+    <button id="play">⏸ Tạm dừng</button>
+    <select id="speed" title="Tốc độ mô phỏng"><option value="900">Chậm</option><option value="350" selected>Vừa</option><option value="120">Nhanh</option></select>
+    <button id="reset">↺ Làm lại</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="phone-col">
+    <h2>Điện thoại nhân viên (bấm thử)</h2>
+    <div class="who" id="who"></div>
+    <div class="phone"><div class="screen">
+      <div class="tg-head"><div class="av">HM</div><div><b>HMSG MKT Bot</b><span id="tgsub">bot</span></div></div>
+      <div class="chat" id="chat"></div>
+      <div class="cmds"><button data-cmd="/viec">/viec</button><button data-cmd="/xong">/xong</button><button data-cmd="/tre">/tre</button><button data-cmd="/hotro">/hotro</button></div>
+      <form class="tg-input" id="form"><input id="inp" placeholder="Gõ tin nhắn hoặc dán link bài…" autocomplete="off"><button>➤</button></form>
+    </div></div>
+  </section>
+
+  <section class="mon">
+    <div class="off" id="off">Ngoài giờ làm việc: bot không nhắc việc, chỉ ghi nhận khi nhân viên tự cập nhật.</div>
+    <div class="tiles" id="tiles"></div>
+    <div class="grid2">
+      <div class="card">
+        <h3><span class="live"></span> Cập nhật trực tiếp <span class="n" id="feedn">0</span></h3>
+        <div class="feed" id="feed"><div class="empty">Chưa có cập nhật. Bot gửi danh sách việc lúc 7:30.</div></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:16px;min-width:0">
+        <div class="card">
+          <h3>Cần chị Linh xử lý <span class="n" id="actn">0</span></h3>
+          <div class="act" id="act"></div>
+        </div>
+        <div class="card">
+          <h3>Giao việc qua Telegram</h3>
+          <form class="assign-form" id="assign">
+            <select id="aWho"></select>
+            <input id="aTask" placeholder="Nội dung việc, ví dụ: Bài ca bệnh thay khớp háng">
+            <input id="aDue" placeholder="Hạn: 12/12">
+            <button>Giao</button>
+          </form>
+          <p class="note">Việc giao ở đây được bot nhắn thẳng cho người nhận và thêm vào dashboard.</p>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Tình hình từng người hôm nay</h3>
+      <table class="board" id="board"></table>
+    </div>
+  </section>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>

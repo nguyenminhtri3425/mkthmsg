@@ -24,7 +24,7 @@ Phím tắt: `/` tìm kiếm · `N` thêm việc · `Ctrl/⌘ + Z` hoàn tác.
 
 ## Demo màn hình theo dõi Telegram
 
-`demo/theo-doi-telegram.html` (mở trực tiếp bằng trình duyệt, dữ liệu giả): nhân viên bấm nút trong bot Telegram (Đang làm, Xong, Gửi duyệt, Xin dời, Gửi link) → màn hình trưởng phòng cập nhật ngay; trưởng phòng duyệt / đồng ý dời / giao việc thì bot nhắn lại cho nhân viên. Bot nhắc việc 7:30 và 15:30, trong giờ làm 7:00–16:00. Cấu trúc sự kiện cho bot thật ghi ở đầu file.
+`demo/telegram/` gồm `index.html` (khung trang), `style.css` (giao diện), `app.js` (xử lý) — mở `index.html` bằng trình duyệt, dữ liệu giả: nhân viên bấm nút trong bot Telegram (Đang làm, Xong, Gửi duyệt, Xin dời, Gửi link) → màn hình trưởng phòng cập nhật ngay; trưởng phòng duyệt / đồng ý dời / giao việc thì bot nhắn lại cho nhân viên. Bot nhắc việc 7:30 và 15:30, trong giờ làm 7:00–16:00. Cấu trúc sự kiện cho bot thật ghi ở đầu `app.js`.
 
 ## Cài đặt
 

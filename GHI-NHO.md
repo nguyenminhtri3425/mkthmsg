@@ -1,0 +1,60 @@
+# Nhật ký ghi nhớ
+
+Quy tắc và quyết định đã thống nhất với chủ dự án (Trí). Ai sửa dashboard hoặc Google Sheet (kể cả Claude) đọc file này trước.
+Repo có thể để public: không ghi link bài, số liệu, email, ID file Drive/Sheet hay thông tin nội bộ vào đây.
+
+## Quy tắc cố định
+
+1. **Không sửa các tab team điền**: `Content MMYY`, `Design Order`, `Workplan `, `Overall`, `PR Tracking`. Dashboard chỉ đọc. Không điền hộ, không sửa tiêu đề, kể cả khi thấy sai hay trống. Chỗ sai thì báo chủ dự án để nhắc người phụ trách.
+2. **Mọi bổ sung ghi vào tab riêng**: `CẤU HÌNH - …`, `ĐẦU RA - …`, `HƯỚNG DẪN DASHBOARD`. Trạng thái tick trên dashboard nằm ở tab ẩn `_dashboard_state`.
+3. **Cái nào không khớp giữa các nguồn thì hỏi lại chủ dự án**, không tự đoán. Gom câu hỏi, đánh số.
+4. Không đưa dữ liệu thật vào repo hay bản demo công khai. `data/snapshot.json` nằm trong .gitignore. Demo dùng dữ liệu giả (`scripts/make-demo.mjs`).
+5. Token, API key, email, chat_id Telegram: chỉ để trong **Script Properties** hoặc trên Sheet, không đưa vào code hay repo.
+6. Trước khi đẩy code: `npm run build && npm test`.
+
+## Đội ngũ & khoa
+
+| Người | Vai trò | Khoa |
+|---|---|---|
+| Linh | Trưởng phòng, giao việc, duyệt | Chung |
+| Trí | MKT + Digital (số liệu, plan, FB, Zalo ZNS, YouTube, TikTok) | Tim mạch, Nội thần kinh, Dinh dưỡng |
+| Tiên | MKT, booking KOL | CTCH, Ngoại tổng hợp, Nội tổng hợp, Tai mũi họng, Ung bướu |
+| Hương | MKT, CLB / lớp tiền sản hằng tháng, booking KOL | Sản |
+| Lợi | MKT, sự kiện lớn (Hội nghị khoa học toàn viện, Hội nghị NTK – Đột quỵ) | Tiêu hóa |
+| Ngọc | MKT, PR / báo chí / truyền hình | Cấp cứu |
+| Diệu | Thiết kế, chụp hình, gắn màn hình BV | — |
+| Bảo | Video editor, thuê agency cho dự án lớn | — |
+
+Khoa Dược chưa có người phụ trách: việc của Dược tạm tính vào "Bệnh viện (chung)".
+
+**Người đã nghỉ việc**: khai báo trong tab `CẤU HÌNH - Thành viên` với cột "Còn làm việc" = **Không** (không ghi tên vào code/repo). Dashboard bỏ việc của họ; việc có người phối hợp còn trong team thì chuyển cho người đó (`SheetParser.dropPeople`). Tên họ cũng bị xóa khỏi danh sách phối hợp.
+
+Khoa nhận diện theo thứ tự ưu tiên cố định trong code (vd "ung thư gan" → Ung bướu, không phải Tiêu hóa), dù tab CẤU HÌNH - Khoa xếp dòng thế nào.
+
+Danh sách, bí danh, khoa, màu, từ khóa sửa ở các tab `CẤU HÌNH - Thành viên` / `CẤU HÌNH - Khoa`; code chỉ giữ bản mặc định.
+
+## Cách đọc Google Sheet (đã chốt)
+
+- **Tab `Content MMYY`** (cả "Content Calendar - 0126"; "PT Content …" không phải lịch):
+  - *OVERALL CALENDAR* (lưới tuần Monday–Sunday) = **kế hoạch**. Dòng ngày dạng `10 - Lớp tiền sản`: chữ sau dấu gạch là **sự kiện trong ngày** (★ trên lịch). Ô dòng `Content` dạng `[Tên] nội dung` → việc của người đó; `[Tiên/Hương]` → Tiên làm, Hương phối hợp. Ghi chú sau `>>` ("để sau", "hoãn") → Chờ.
+  - *DETAIL CALENDAR* = **bài đã đăng** (link, kênh, Reach/Engagement/View/Click). Mỗi dòng được ghép vào việc trong lịch tổng: cùng người (hoặc việc chưa ghi tên), lệch ≤ 4 ngày, nội dung giống nhau. Không khớp → việc mới có nhãn **"Ngoài lịch tổng"**.
+- **Tab `Design Order`**: người làm = *Người thiết kế*; *Người đặt* = người giao. Hạng mục gốc giữ trong ghi chú; loại việc là Thiết kế (hoặc Video nếu có chữ video/clip/quay/dựng). Trạng thái "Gấp" → ưu tiên cao. Dòng không có ngày nào bị bỏ.
+- **Tab `Workplan `**: người làm = *Phụ trách (Owner)*, *Phối hợp* = người cùng làm; START–END trong cùng tháng thì rải các ngày. Ô END đôi khi là link → lấy làm link.
+- **Ngày**: Apps Script đọc ô ngày dạng giá trị (không phụ thuộc định dạng hiển thị m/d của Sheet). Ngày gõ tay hiểu là ngày/tháng; nếu mơ hồ thì chọn cách gần tháng của tab.
+- **Loại việc**: theo hạng mục + tên; chưa rõ thì theo cột Format (Video, Photo post, Báo …) rồi tới kênh đăng (ZNS → Digital, Reel/TikTok/YouTube → Video, Website → Bài viết, Facebook/Zalo → Facebook & Zalo, PR → PR).
+- **Khoa**: cột khoa (Design Order) thắng từ khóa; không có thì nhận diện theo từ khóa trong tab `CẤU HÌNH - Khoa`; không trúng → "Bệnh viện (chung)".
+
+## Quyết định giao diện
+
+- Bảng màu xanh y tế (#0b5cab), điểm nhấn xanh ngọc; tiêu đề và nội dung đều dùng Be Vietnam Pro.
+- Trang "Thương hiệu" của bản gốc đổi thành **"Khoa"**. Bỏ hoa hồng, đơn hàng, bảng giá.
+- Ảnh thành viên: cột "Ảnh đại diện (link Drive)" trong `CẤU HÌNH - Thành viên`. Ảnh thật chỉ nằm trên Drive, demo dùng hình minh họa.
+
+## Việc để sau
+
+- **Bot Telegram giao việc + Google Calendar**: chủ dự án dặn làm sau. Token sẽ dán vào Script Properties `TG_TOKEN` / `TG_SECRET`.
+
+## Câu hỏi đang chờ chủ dự án trả lời
+
+1. Giờ làm việc để bot nhắc việc (khi làm Telegram).
+2. Khoa Dược do ai phụ trách (hiện tính vào "chung").

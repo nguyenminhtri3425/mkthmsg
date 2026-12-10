@@ -25,7 +25,9 @@ Repo có thể để public: không ghi link bài, số liệu, email, ID file D
 | Diệu | Thiết kế, chụp hình, gắn màn hình BV | — |
 | Bảo | Video editor, thuê agency cho dự án lớn | — |
 
-Khoa Dược chưa có người phụ trách: việc của Dược tạm tính vào "Bệnh viện (chung)".
+Khoa Dược: chưa đưa vào dashboard, chủ dự án sẽ thêm sau (việc liên quan tạm tính vào "Bệnh viện (chung)").
+
+**Giờ làm việc: 7:00–16:00.** Bot nhắc việc (làm sau) chỉ gửi trong khung giờ này.
 
 **Người đã nghỉ việc**: khai báo trong tab `CẤU HÌNH - Thành viên` với cột "Còn làm việc" = **Không** (không ghi tên vào code/repo). Dashboard bỏ việc của họ; việc có người phối hợp còn trong team thì chuyển cho người đó (`SheetParser.dropPeople`). Tên họ cũng bị xóa khỏi danh sách phối hợp.
 
@@ -52,9 +54,5 @@ Danh sách, bí danh, khoa, màu, từ khóa sửa ở các tab `CẤU HÌNH - T
 
 ## Việc để sau
 
-- **Bot Telegram giao việc + Google Calendar**: chủ dự án dặn làm sau. Token sẽ dán vào Script Properties `TG_TOKEN` / `TG_SECRET`.
-
-## Câu hỏi đang chờ chủ dự án trả lời
-
-1. Giờ làm việc để bot nhắc việc (khi làm Telegram).
-2. Khoa Dược do ai phụ trách (hiện tính vào "chung").
+- **Bot Telegram giao việc + Google Calendar**: chủ dự án dặn làm sau. Nhắc việc trong giờ làm 7:00–16:00. Token sẽ dán vào Script Properties `TG_TOKEN` / `TG_SECRET`.
+- **Khoa Dược**: thêm sau khi chủ dự án báo.

@@ -50,7 +50,7 @@ const ctx = {
   Utilities: { formatDate: d => d.toISOString().slice(0, 10) }
 };
 vm.createContext(ctx);
-for (const f of ['Parser.gs', 'Ops.gs', 'Code.gs']) vm.runInContext(readFileSync(join(root, 'apps-script', f), 'utf8'), ctx, { filename: f });
+for (const f of ['Parser.gs', 'Ops.gs', 'BotCore.gs', 'Code.gs']) vm.runInContext(readFileSync(join(root, 'apps-script', f), 'utf8'), ctx, { filename: f });
 
 vm.runInContext('debugParseAll()', ctx);
 const all = vm.runInContext('apiGetAll_()', ctx);

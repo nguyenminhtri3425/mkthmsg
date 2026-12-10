@@ -231,3 +231,21 @@ test('tự đồng bộ dashboard mỗi giờ: chỉ trong giờ làm', () => {
   E.run('dongBoTuDong()');
   assert.equal(E.state().ver, v1);
 });
+
+test('NGUON mặc định "tele": dashboard chỉ tính việc ở tab Việc, bỏ việc cũ từ tab Content', () => {
+  const E = makeEnv('2026-12-10T02:00:00Z');
+  E.run('caiDatBot()');
+  E.ss.getSheetByName('Việc').appendRow(['', 'Viết bài dinh dưỡng mùa đông', 'Tiên', 'Linh', '', '2026-12-18', '', '', '', '', '2026-12-10', '']);
+  // trạng thái dashboard cũ có việc lấy từ tab Content + một việc thêm tay trên dashboard
+  E.run(`saveState_({ ver: 1, kpi: {}, months: { '2026-12': [
+    MktOps.normTask({ id: 'c1', p: 'Tiên', t: 'Bài cũ từ Content', d: [3], src: 'Tab Content 1226 · dòng 9' }),
+    MktOps.normTask({ id: 'm1', p: 'Linh', t: 'Việc thêm trên dashboard', d: [4], src: 'Thêm tay' })
+  ] } })`);
+  const r = E.run('apiSync_()');
+  const ids = r.state.months['2026-12'].map((t) => t.id).sort();
+  assert.deepEqual(ids, ['m1', 'viec-r2']);
+  assert.equal(r.report.removed, 1);
+  assert.deepEqual(E.run('Object.keys(monthTabs_())'), []);
+  E.props.NGUON = 'tat-ca';
+  assert.equal(E.run('onlyTele_()'), false);
+});

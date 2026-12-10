@@ -57,6 +57,7 @@ Sửa code xong: **Triển khai → Quản lý các bản triển khai → Chỉ
 |---|---|
 | `YEAR` | Năm khi ô ngày không ghi năm. Mặc định 2026. |
 | `WORKING_MONTHS` | Chỉ muốn đọc vài tháng, ví dụ `2026-11,2026-12`. Để trống = đọc tất cả. |
+| `NGUON` | Để trống = dashboard **chỉ tính việc ở tab `Việc`** (giao qua Telegram + thêm tay). Ghi `tat-ca` để đọc thêm Content / Design Order / Workplan. |
 | `API_TOKEN` | Chỉ khi mở dashboard từ trang ngoài (GitHub Pages) thay vì URL Web App. |
 | `TG_TOKEN` | Bot Telegram nhắc việc (mục 7). Dán token **vào đây**, không dán vào chat hay code. |
 | `TG_BOSS`, `TG_DAYS`, `TG_HOURS`, `TG_STALE` | Tùy chỉnh bot (mục 7). |
@@ -64,7 +65,7 @@ Sửa code xong: **Triển khai → Quản lý các bản triển khai → Chỉ
 ## 5b. Tự cập nhật (không cần bấm làm mới)
 
 - Dashboard đang mở tự kiểm tra thay đổi mỗi 45 giây, và kiểm tra ngay khi quay lại tab. Việc giao / bấm nút trên Telegram hiện lên trong vòng 45 giây.
-- **Tự đồng bộ từ Sheet mỗi giờ**: trong Apps Script chọn hàm `batDongBoTuDong` → **Chạy** (một lần). Từ đó việc team ghi ở Content / Design Order / Workplan tự lên dashboard mỗi giờ, 7:00–16:00, T2–T7 (dùng chung `TG_HOURS`, `TG_DAYS`). Tắt: chạy `tatDongBoTuDong`.
+- **Tự đồng bộ từ Sheet mỗi giờ**: trong Apps Script chọn hàm `batDongBoTuDong` → **Chạy** (một lần). Từ đó việc ghi tay ở tab `Việc` (và Content / Design Order / Workplan nếu `NGUON` = `tat-ca`) tự lên dashboard mỗi giờ, 7:00–16:00, T2–T7 (dùng chung `TG_HOURS`, `TG_DAYS`). Tắt: chạy `tatDongBoTuDong`.
 
 ## 6. Khi có tháng mới
 
@@ -113,7 +114,7 @@ Bấm link tham gia → **Start** → chọn đúng tên mình. Xong. Ai chọn 
 
 Nhắc từ thứ Hai đến thứ Bảy.
 
-Dashboard đọc **cả** tab `Việc` lẫn các tab Content / Design Order / Workplan. Việc đã có trong Content thì không cần giao lại trên bot, để khỏi hiện 2 dòng.
+Dashboard **chỉ tính việc ở tab `Việc`** (giao qua bot + thêm tay). Các tab Content / Design Order / Workplan vẫn để nguyên trên Sheet nhưng dashboard không đọc (đổi bằng `NGUON` = `tat-ca`).
 
 Tùy chỉnh trong Thuộc tính tập lệnh: `TG_DAYS` (ngày nhắc, mặc định `1-6` = T2–T7; `1-5` = bỏ thứ Bảy), `TG_HOURS` (mặc định `7-16`), `TG_STALE` (số ngày chưa cập nhật thì hỏi lại, mặc định 2), `TG_BOSS`.
 

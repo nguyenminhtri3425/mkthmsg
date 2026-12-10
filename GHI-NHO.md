@@ -67,3 +67,4 @@ Danh sách, bí danh, khoa, màu, từ khóa sửa ở các tab `CẤU HÌNH - T
   - Dashboard đọc **cả** tab `Việc` lẫn Content / Design Order / Workplan (chủ dự án chốt). Việc đã có trong Content thì không giao lại trên bot để tránh trùng.
 - **Khoa Dược**: thêm sau khi chủ dự án báo.
 - **Tự cập nhật dashboard**: trang đang mở kiểm tra mỗi 45 giây và ngay khi quay lại tab; trigger `dongBoTuDong` (bật bằng `batDongBoTuDong`) đồng bộ từ Sheet mỗi giờ trong giờ làm, T2–T7.
+- **10/12/2026 (chủ dự án chốt lại): dashboard chỉ tính việc từ Telegram** (tab `Việc`: giao qua bot + thêm tay việc giao miệng). Không đọc Content / Design Order / Workplan / ĐẦU RA nữa; "Đồng bộ từ Sheet" bỏ các việc cũ lấy từ các tab đó (giữ việc thêm trên dashboard). Các tab team vẫn để nguyên trên Sheet. Muốn đọc lại như cũ: Script Property `NGUON` = `tat-ca`.

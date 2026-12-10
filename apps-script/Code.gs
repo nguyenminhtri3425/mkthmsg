@@ -18,6 +18,8 @@
  *                   Để trống (mặc định) = đọc TẤT CẢ tab "Content MMYY", tab mới tự được thêm khi đồng bộ.
  *   API_TOKEN       Bắt buộc khi gọi API từ bản GitHub Pages (doGet/doPost với ?action=…)
  *   SPREADSHEET_ID  Chỉ cần nếu script KHÔNG gắn vào sheet (script độc lập)
+ *   NGUON           "tele" (mặc định): dashboard chỉ tính việc ở tab "Việc" (giao qua bot Telegram + thêm tay).
+ *                   "tat-ca": đọc thêm Content MMYY / Design Order / Workplan như bản đầu.
  */
 
 var STATE_SHEET = '_dashboard_state';
@@ -31,6 +33,8 @@ function ss_() {
   var id = cfg_('SPREADSHEET_ID', '');
   return id ? SpreadsheetApp.openById(id) : SpreadsheetApp.getActiveSpreadsheet();
 }
+/** true = chỉ tính việc ở tab "Việc" (mặc định, chủ dự án chốt 10/12/2026). */
+function onlyTele_() { return String(cfg_('NGUON', 'tele')).toLowerCase() !== 'tat-ca'; }
 function year_() { return +cfg_('YEAR', 2026); }
 function nowText_() { return Utilities.formatDate(new Date(), Session.getScriptTimeZone() || 'Asia/Ho_Chi_Minh', 'dd/MM/yyyy HH:mm'); }
 function user_() { try { return Session.getActiveUser().getEmail() || ''; } catch (e) { return ''; } }
@@ -115,6 +119,13 @@ function apiSync_() {
     var state = loadState_();
     if (!Object.keys(state.months).length) state = initState_();
     var report = { added: 0, updated: 0 };
+    if (onlyTele_()) { // bỏ việc đã lấy từ Content / Design Order / Workplan / ĐẦU RA (giữ việc thêm trên dashboard)
+      Object.keys(state.months).forEach(function (k) {
+        var n = state.months[k].length;
+        state.months[k] = state.months[k].filter(function (t) { return !(/^(Sheet|Tab (Content|Design Order|Workplan))/.test(t.src || '') || /^(tab\s*)?đ[ầa]u\s*ra/i.test(t.src || '')); });
+        report.removed = (report.removed || 0) + n - state.months[k].length;
+      });
+    }
     var tabs = monthTabs_();
     report.months = [];
     if (!cfg_('WORKING_MONTHS', '')) {
@@ -156,6 +167,7 @@ function meta_(state) {
 /** { "2026-11": Sheet, ... } cho các tab "Content MMYY" / "Content Calendar - MMYY". */
 function monthTabs_() {
   var out = {};
+  if (onlyTele_()) return out;
   ss_().getSheets().forEach(function (sh) {
     var k = SheetParser.contentMonthOfTitle(sh.getName());
     if (k && !out[k]) out[k] = sh;
@@ -189,9 +201,10 @@ function personOpts_() {
 
 /** Việc từ "Design Order" và "Workplan", theo tháng. */
 function sideTasks_() {
-  var out = [], opts = personOpts_();
+  var out = [], opts = personOpts_(), tele = onlyTele_();
   ss_().getSheets().forEach(function (sh) {
     var n = sh.getName().trim();
+    if (tele && n !== 'Việc') return;
     try {
       if (/^design\s*order/i.test(n)) out = out.concat(SheetParser.parseDesignOrder(valueGrid_(sh), opts));
       else if (/^work\s*plan/i.test(n)) out = out.concat(SheetParser.parseWorkplan(valueGrid_(sh), opts));
@@ -267,10 +280,12 @@ function extras_() {
   ss_().getSheets().forEach(function (sh) {
     var name = sh.getName();
     var ck = SheetParser.contentMonthOfTitle(name);
+    if (ck && onlyTele_()) return;
     if (ck) { try { out.events[ck] = SheetParser.parseContentSheet(valueGrid_(sh), { title: name.trim(), month: ck }).events; } catch (e) { console.warn(name + ': ' + e); } return; }
     var isCfg = /^c[ấa]u\s*h[ìi]nh/i.test(name), isOut = /^đ[ầa]u\s*ra/i.test(name), isOrd = /^đ[ơo]n\s*h[àa]ng/i.test(name);
     var isPrice = /^b[ảa]ng\s*gi[áa]/i.test(name);
     if (isPrice) isCfg = isOut = isOrd = false;
+    if (isOut && onlyTele_()) isOut = false; // chỉ tính việc từ tab Việc
     var isKpi = !isPrice && !isCfg && !isOut && !isOrd && /kpi/i.test(name), isCom = !isPrice && !isCfg && !isOut && !isOrd && /hoa\s*h[ồo]ng/i.test(name);
     if (!isKpi && !isCom && !isCfg && !isOut && !isOrd && !isPrice) return;
     try {

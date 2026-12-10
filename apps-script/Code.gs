@@ -110,6 +110,7 @@ function apiSync_() {
   lock.waitLock(30000);
   try {
     CacheService.getScriptCache().removeAll([CACHE_KEY + '_n', EXTRA_KEY]);
+    SIDE_ = null; // đọc lại Design Order / Workplan / Việc
     applyConfig_();
     var state = loadState_();
     if (!Object.keys(state.months).length) state = initState_();

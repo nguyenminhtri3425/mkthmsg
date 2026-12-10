@@ -61,6 +61,11 @@ Sửa code xong: **Triển khai → Quản lý các bản triển khai → Chỉ
 | `TG_TOKEN` | Bot Telegram nhắc việc (mục 7). Dán token **vào đây**, không dán vào chat hay code. |
 | `TG_BOSS`, `TG_DAYS`, `TG_HOURS`, `TG_STALE` | Tùy chỉnh bot (mục 7). |
 
+## 5b. Tự cập nhật (không cần bấm làm mới)
+
+- Dashboard đang mở tự kiểm tra thay đổi mỗi 45 giây, và kiểm tra ngay khi quay lại tab. Việc giao / bấm nút trên Telegram hiện lên trong vòng 45 giây.
+- **Tự đồng bộ từ Sheet mỗi giờ**: trong Apps Script chọn hàm `batDongBoTuDong` → **Chạy** (một lần). Từ đó việc team ghi ở Content / Design Order / Workplan tự lên dashboard mỗi giờ, 7:00–16:00, T2–T7 (dùng chung `TG_HOURS`, `TG_DAYS`). Tắt: chạy `tatDongBoTuDong`.
+
 ## 6. Khi có tháng mới
 
 Team tạo tab `Content MMYY` mới như mọi tháng. Trên dashboard bấm **Đồng bộ từ Sheet**: tháng mới tự xuất hiện. Không cần sửa code.

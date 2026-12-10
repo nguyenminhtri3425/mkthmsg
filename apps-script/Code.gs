@@ -450,6 +450,30 @@ function debugParseAll() {
   console.log('Design Order + Workplan: ' + side.length + ' việc');
 }
 
+/**
+ * Chạy tay một lần: bật tự đồng bộ dashboard từ Sheet mỗi giờ (trong giờ làm),
+ * để việc team ghi ở Content / Design Order / Workplan tự hiện, không cần bấm "Đồng bộ từ Sheet".
+ * Giờ / ngày dùng chung TG_HOURS (mặc định 7-16) và TG_DAYS (mặc định 1-6 = T2–T7).
+ */
+function batDongBoTuDong() {
+  tatDongBoTuDong();
+  ScriptApp.newTrigger('dongBoTuDong').timeBased().everyHours(1).create();
+  console.log('Đã bật tự đồng bộ mỗi giờ.');
+}
+function tatDongBoTuDong() {
+  ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'dongBoTuDong') ScriptApp.deleteTrigger(t); });
+}
+/** Trigger mỗi giờ (do batDongBoTuDong tạo). */
+function dongBoTuDong() {
+  var now = new Date(), tz = 'Asia/Ho_Chi_Minh';
+  var h = +Utilities.formatDate(now, tz, 'H'), dow = +Utilities.formatDate(now, tz, 'u') % 7;
+  var days = cfg_('TG_DAYS', '1-6'), hours = cfg_('TG_HOURS', '7-16').split('-').map(Number);
+  var okDay = String(days).split(',').some(function (part) { var m = /^\s*(\d+)\s*(?:-\s*(\d+))?\s*$/.exec(part); return m && dow >= +m[1] && dow <= +(m[2] || m[1]); });
+  if (!okDay || h < hours[0] || h >= hours[1]) return;
+  var r = apiSync_().report;
+  console.log('Tự đồng bộ: thêm ' + r.added + ', cập nhật ' + r.updated);
+}
+
 /** Xóa toàn bộ trạng thái dashboard và đọc lại từ sheet (cẩn thận: mất trạng thái đã tick). */
 function resetDashboardState() {
   stateSheet_().clearContents();

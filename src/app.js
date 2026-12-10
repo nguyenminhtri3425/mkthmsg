@@ -1959,6 +1959,7 @@
     store.version().then(function (v) { if (v && v.ver != null && v.ver !== S.state.ver) return store.load().then(function (res) { absorb(res); render(); }); }).catch(function () { /* im lặng */ });
   }
   setInterval(poll, (CFG.POLL_SECONDS || 45) * 1000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) poll(); }); // quay lại tab: kiểm tra ngay
   if (window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function () { if (S.theme === 'auto') render(); });
 
   readHash();

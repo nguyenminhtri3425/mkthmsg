@@ -213,3 +213,21 @@ test('bot: cài đặt, kết nối, giao việc, gửi duyệt, duyệt, nhắc
   assert.equal(viec.length, 3);
   assert.equal(viec.find((x) => x.id === 'viec-1').s, 'wait');
 });
+
+test('tự đồng bộ dashboard mỗi giờ: chỉ trong giờ làm', () => {
+  const E = makeEnv('2026-12-12T03:00:00Z'); // 10:00 thứ Bảy
+  E.run('batDongBoTuDong()');
+  assert.deepEqual(E.triggers(), ['dongBoTuDong']);
+  E.run('batDongBoTuDong()'); // chạy lại không tạo trùng
+  assert.deepEqual(E.triggers(), ['dongBoTuDong']);
+  const v0 = E.state().ver;
+  E.run('dongBoTuDong()');
+  assert.ok(E.state().ver > v0);
+  E.setNow('2026-12-13T03:00:00Z'); // Chủ nhật
+  const v1 = E.state().ver;
+  E.run('dongBoTuDong()');
+  assert.equal(E.state().ver, v1);
+  E.setNow('2026-12-12T11:00:00Z'); // 18:00 thứ Bảy
+  E.run('dongBoTuDong()');
+  assert.equal(E.state().ver, v1);
+});

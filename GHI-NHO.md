@@ -61,5 +61,7 @@ Danh sách, bí danh, khoa, màu, từ khóa sửa ở các tab `CẤU HÌNH - T
   - **Mục đích chính của bot là nhắc việc**, dashboard là phụ (chủ dự án chốt).
   - Team giao việc **trên Tele**; bot ghi task vào một tab việc riêng trên Google Sheet, dashboard đọc từ đó.
   - Việc giao miệng (không qua Tele): ai đó thêm dòng tay vào tab việc đó trên Drive; bot cũng nhắc những dòng này.
-  - Chưa chốt: dashboard có còn đọc Content / Design Order / Workplan nữa không.
+  - Đã làm: `src/bot.js` (logic, test được) + `apps-script/Bot.gs`. Bot hỏi tin mới mỗi phút (getUpdates), không mở web app cho người lạ, nên dashboard vẫn chạy dưới tài khoản người mở. Tham gia bằng link có mã (`TG_JOIN`), chỉ chat riêng.
+  - Tab `Việc` là nguồn trạng thái của việc giao qua bot; dashboard đổi trạng thái thì ghi ngược lại tab `Việc` (tab này không phải tab team điền theo mẫu cũ).
+  - Chưa chốt: dashboard có còn đọc Content / Design Order / Workplan nữa không; nhắc cả thứ Bảy không (`TG_DAYS`, đang để T2–T6).
 - **Khoa Dược**: thêm sau khi chủ dự án báo.

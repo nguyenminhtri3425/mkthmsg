@@ -7,6 +7,7 @@
  *
  * - CHỈ ĐỌC các tab team điền: "Content MMYY" (lịch tổng + DETAIL CALENDAR), "Design Order", "Workplan".
  *   Phân tích bằng SheetParser (Parser.gs, sinh tự động từ src/parser.js). Không ghi vào các tab này.
+ * - Tab "Việc" (bot Telegram ghi + team thêm tay việc giao miệng, xem Bot.gs): đọc như Design Order; trạng thái theo tab này.
  * - Trạng thái làm việc (tháng làm việc, trạng thái task, KPI, ghi chú…) lưu trong tab ẩn "_dashboard_state".
  * - Mọi lần ghi đi qua LockService và áp dụng theo từng thao tác (MktOps.applyOps) nên hai người sửa
  *   cùng lúc không ghi đè nhau; nếu cùng sửa một task thì người sau được báo xung đột.
@@ -94,6 +95,7 @@ function apiApply_(payload) {
     var ops = payload.ops || [];
     var conflicts = MktOps.applyOps(state, ops);
     saveState_(state);
+    try { if (typeof syncTaskTabFromDashboard_ === 'function') syncTaskTabFromDashboard_(ops); } catch (e) { console.warn('tab Việc: ' + e); }
     if (false) { // HMSG: không bao giờ ghi vào tab team điền
       try { writeBack_(before, state, ops); } catch (e) { console.warn('writeBack lỗi: ' + e); }
     }
@@ -192,8 +194,16 @@ function sideTasks_() {
     try {
       if (/^design\s*order/i.test(n)) out = out.concat(SheetParser.parseDesignOrder(valueGrid_(sh), opts));
       else if (/^work\s*plan/i.test(n)) out = out.concat(SheetParser.parseWorkplan(valueGrid_(sh), opts));
+      else if (typeof MktBot !== 'undefined' && n === 'Việc') out = out.concat(taskTabTasks_(sh));
     } catch (e) { console.warn(n + ': ' + e); }
   });
+  return out;
+}
+
+/** Việc trên tab "Việc" (bot Telegram + thêm tay) → [{m, task}]. */
+function taskTabTasks_(sh) {
+  var g = valueGrid_(sh), today = Utilities.formatDate(new Date(), 'Asia/Ho_Chi_Minh', 'yyyy-MM-dd'), out = [];
+  for (var r = 1; r < g.length; r++) { var it = MktBot.rowToItem(g[r], r + 1); if (it) out.push(MktBot.itemToTask(it, today)); }
   return out;
 }
 
@@ -341,7 +351,11 @@ function mergeFromSheet_(list, parsed) {
     var changed = false;
     ['c', 'q', 'link', 'note', 'outs', 'plat', 'eff', 'with', 'by', 'fmt'].forEach(function (f) { if (p[f] != null && p[f] !== '' && JSON.stringify(cur[f]) !== JSON.stringify(p[f])) { cur[f] = p[f]; changed = true; } });
     if (p.d.length && JSON.stringify(cur.d) !== JSON.stringify(p.d) && cur.src && (/^(Sheet|Tab (Content|Design Order|Workplan))/.test(cur.src) || /^(tab\s*)?đ[ầa]u\s*ra/i.test(cur.src))) { cur.d = p.d; changed = true; }
-    if (cur.s === 'todo' && p.s !== 'todo') { cur.s = p.s; changed = true; }
+    if (/^Tab Việc/.test(p.src || '')) { // tab "Việc" là nguồn chính của trạng thái, hạn, người giao
+      if (cur.s !== p.s) { cur.s = p.s; changed = true; }
+      ['by', 'due', 'p'].forEach(function (f) { if (p[f] != null && cur[f] !== p[f]) { cur[f] = p[f]; changed = true; } });
+      if (JSON.stringify(cur.d) !== JSON.stringify(p.d)) { cur.d = p.d; changed = true; }
+    } else if (cur.s === 'todo' && p.s !== 'todo') { cur.s = p.s; changed = true; }
     ['chk', 'qSheet', 'noLink'].forEach(function (f) { if ((p[f] || '') !== (cur[f] || '')) { if (p[f]) cur[f] = p[f]; else delete cur[f]; changed = true; } });
     if ((p.bs || '') !== (cur.bs || '')) { if (p.bs) cur.bs = p.bs; else delete cur.bs; changed = true; }
     if (MktOps.redetect(cur)) changed = true; // cột "Thương hiệu" hoặc từ khóa mới; bỏ qua task đã chọn tay

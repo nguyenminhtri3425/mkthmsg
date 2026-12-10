@@ -16,7 +16,7 @@ Chia sẻ file cho cả team với quyền **Người chỉnh sửa**. Dashboard
 
 1. Mở Google Sheet → **Tiện ích mở rộng → Apps Script**.
 2. Xóa nội dung file `Code.gs` mặc định.
-3. Tạo đủ 4 file, chép nội dung từ thư mục `apps-script/` của repo:
+3. Tạo đủ các file, chép nội dung từ thư mục `apps-script/` của repo:
 
    | Tên file trong Apps Script | Chép từ |
    |---|---|
@@ -24,11 +24,13 @@ Chia sẻ file cho cả team với quyền **Người chỉnh sửa**. Dashboard
    | `Parser.gs` | `apps-script/Parser.gs` |
    | `Ops.gs` | `apps-script/Ops.gs` |
    | `Index.html` (chọn **+ → HTML**, gõ `Index`) | `apps-script/Index.html` |
+   | `BotCore.gs` (bot Telegram) | `apps-script/BotCore.gs` |
+   | `Bot.gs` (bot Telegram) | `apps-script/Bot.gs` |
 
 4. Bật hiển thị file manifest: **Cài đặt dự án (bánh răng) → tick "Hiển thị tệp kê khai appsscript.json"**. Mở `appsscript.json` và chép nội dung từ `apps-script/appsscript.json` (múi giờ Việt Nam, quyền đọc/ghi Sheet).
 5. Bấm **Lưu**.
 
-`Parser.gs`, `Ops.gs`, `Index.html` được sinh tự động khi chạy `npm run build`. Sửa code thì sửa trong `src/`, build lại, rồi chép lại 3 file này.
+`Parser.gs`, `Ops.gs`, `BotCore.gs`, `Index.html` được sinh tự động khi chạy `npm run build`. Sửa code thì sửa trong `src/`, build lại, rồi chép lại 3 file này.
 
 ## 3. Chạy thử
 
@@ -56,11 +58,61 @@ Sửa code xong: **Triển khai → Quản lý các bản triển khai → Chỉ
 | `YEAR` | Năm khi ô ngày không ghi năm. Mặc định 2026. |
 | `WORKING_MONTHS` | Chỉ muốn đọc vài tháng, ví dụ `2026-11,2026-12`. Để trống = đọc tất cả. |
 | `API_TOKEN` | Chỉ khi mở dashboard từ trang ngoài (GitHub Pages) thay vì URL Web App. |
-| `TG_TOKEN`, `TG_SECRET` | Bot Telegram (làm sau). Dán token **vào đây**, không dán vào chat hay code. |
+| `TG_TOKEN` | Bot Telegram nhắc việc (mục 7). Dán token **vào đây**, không dán vào chat hay code. |
+| `TG_BOSS`, `TG_DAYS`, `TG_HOURS`, `TG_STALE` | Tùy chỉnh bot (mục 7). |
 
 ## 6. Khi có tháng mới
 
 Team tạo tab `Content MMYY` mới như mọi tháng. Trên dashboard bấm **Đồng bộ từ Sheet**: tháng mới tự xuất hiện. Không cần sửa code.
+
+## 7. Bot Telegram nhắc việc
+
+Bot dùng để **giao việc và nhắc việc**. Mọi việc giao qua bot nằm ở tab `Việc` trên Sheet và hiện trên dashboard.
+
+### Cài một lần (Trí làm, khoảng 10 phút)
+
+1. **Tạo bot**: trên Telegram nhắn `@BotFather` → gõ `/newbot` → đặt tên (vd "HMSG MKT nhắc việc") và username (phải kết thúc bằng `bot`). BotFather gửi lại token dạng `123456789:AAH…`.
+2. **Dán token**: Apps Script → bánh răng **Cài đặt dự án** → **Thuộc tính tập lệnh** → thêm `TG_TOKEN` = token → **Lưu**. Không gửi token qua chat, email hay ghi vào Sheet.
+3. **Chép code**: thêm 2 file `BotCore.gs` và `Bot.gs` (mục 2), chép lại `Code.gs`, `Parser.gs`, `Ops.gs`, `Index.html`, `appsscript.json` bản mới.
+4. **Chạy cài đặt**: chọn hàm `caiDatBot` → **Chạy**. Google hỏi thêm quyền "kết nối dịch vụ bên ngoài" (gọi Telegram) và "chạy khi bạn vắng mặt" (lịch nhắc): bấm **Cho phép**.
+5. Xem **Nhật ký thực thi**: có dòng link dạng `https://t.me/<tên_bot>?start=…`. Gửi link này vào **nhóm nội bộ của team**.
+6. **Triển khai lại web app** (Triển khai → Quản lý → sửa → Phiên bản mới) để dashboard dùng code mới. Mỗi người mở dashboard lần đầu sau đó sẽ được hỏi cấp quyền thêm một lần.
+
+`caiDatBot` tự tạo tab `Việc`, tab `CẤU HÌNH - Telegram`, và 2 lịch chạy: hỏi tin mới mỗi phút (`botPoll`), nhắc việc mỗi giờ (`botNhac`).
+
+### Mỗi người trong team (1 phút)
+
+Bấm link tham gia → **Start** → chọn đúng tên mình. Xong. Ai chọn nhầm tên: Trí xóa dòng đó ở tab `CẤU HÌNH - Telegram` rồi người đó bấm link lại.
+
+### Cách dùng
+
+| Việc | Cách làm |
+|---|---|
+| Giao việc | `/giao Diệu thiết kế banner CLB tiền sản hạn 15/12` · nhiều người: `/giao Tiên, Diệu …` · hạn: `15/12`, `hôm nay`, `mai`, `t6` |
+| Xem việc của mình | `/viec` → bấm nút **Đang làm / Gửi duyệt / Delay** (việc tự giao cho mình thì có nút **Xong**) |
+| Duyệt việc mình giao | `/dagiao` → **Duyệt** hoặc **Trả lại** |
+| Gửi link kết quả / ghi chú | Trả lời (reply) vào tin nhắn của việc đó |
+| Việc giao miệng | Thêm dòng vào tab `Việc` trên Sheet, **để trống cột ID**. Trong vòng 1 giờ (giờ làm) bot điền ID và nhắn người làm. |
+
+- Người giao việc duyệt; trưởng phòng (`TG_BOSS`, mặc định Linh) duyệt được mọi việc.
+- Bấm nút trên Telegram có thể chờ tới ~1 phút mới thấy cập nhật (bot hỏi tin mới mỗi phút).
+- Đổi trạng thái việc của tab `Việc` trên dashboard thì tab `Việc` và Telegram cũng được cập nhật.
+
+### Lịch nhắc (chỉ trong giờ làm)
+
+| Lúc | Nhắc gì |
+|---|---|
+| 7:00 | Mỗi người: việc trễ, hạn hôm nay, hạn mai, việc ≥ 2 ngày chưa cập nhật. Người giao: việc đang chờ duyệt, việc đang trễ. |
+| 14:00 | Việc hạn hôm nay chưa xong. |
+| Thứ Sáu 15:00 | Tổng kết tuần gửi trưởng phòng. |
+
+Tùy chỉnh trong Thuộc tính tập lệnh: `TG_DAYS` (ngày nhắc, `1-5` = T2–T6, `1-6` = T2–T7), `TG_HOURS` (mặc định `7-16`), `TG_STALE` (số ngày chưa cập nhật thì hỏi lại, mặc định 2), `TG_BOSS`.
+
+### Khi cần
+
+- **Lỡ gửi link tham gia ra ngoài**: chạy `doiLinkThamGia`, gửi link mới cho team. Người đã kết nối không bị ảnh hưởng.
+- **Lộ token**: nhắn `@BotFather` → `/revoke`, dán token mới vào `TG_TOKEN`.
+- **Tắt bot**: chạy `tatBot`.
 
 ## Xử lý sự cố
 

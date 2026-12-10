@@ -30,9 +30,10 @@ html = html.replace(/<!--INLINE:([\w.]+)-->[\s\S]*?<!--\/INLINE-->/g, (_, file) 
 writeFileSync(join(root, 'apps-script', 'Index.html'), html);
 writeFileSync(join(root, 'apps-script', 'Parser.gs'), HEADER + read(src('parser.js')));
 writeFileSync(join(root, 'apps-script', 'Ops.gs'), HEADER + read(src('ops.js')));
+writeFileSync(join(root, 'apps-script', 'BotCore.gs'), HEADER + read(src('bot.js')));
 
 // 3) Bản xem thử với dữ liệu thật (chỉ khi có data/snapshot.json — file này không đưa lên git)
 if (existsSync(join(root, 'data', 'snapshot.json'))) {
   copyFileSync(join(root, 'data', 'snapshot.json'), join(dist, 'data', 'snapshot.json'));
 }
-console.log('Đã build: dist/ và apps-script/{Index.html, Parser.gs, Ops.gs}');
+console.log('Đã build: dist/ và apps-script/{Index.html, Parser.gs, Ops.gs, BotCore.gs}');

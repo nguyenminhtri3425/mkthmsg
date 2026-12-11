@@ -185,6 +185,41 @@
     return out;
   }
 
+  /**
+   * Tóm tắt cả team mỗi sáng cho trưởng phòng: trễ hạn, hạn hôm nay, hạn mai, chờ duyệt, delay, số việc đang mở của từng người.
+   * people: danh sách tên (để hiện cả người chưa có việc). → text
+   */
+  function team(items, today, people) {
+    var g = { late: [], today: [], tmr: [], review: [], wait: [] }, per = {};
+    (people || []).forEach(function (p) { per[p] = 0; });
+    items.forEach(function (it) {
+      if (!OPEN[it.s]) return;
+      per[it.doer] = (per[it.doer] || 0) + 1;
+      if (it.s === 'review') g.review.push(it);
+      else if (it.s === 'wait') g.wait.push(it);
+      if (it.s === 'review') return;
+      if (it.due && it.due < today) g.late.push(it);
+      else if (it.due === today) g.today.push(it);
+      else if (it.due === addDays(today, 1)) g.tmr.push(it);
+    });
+    var lines = ['📊 Tình hình team sáng ' + today.slice(8) + '/' + today.slice(5, 7)];
+    function sec(icon, title, arr) {
+      if (!arr.length) return;
+      lines.push('', icon + ' ' + title + ' (' + arr.length + '):');
+      arr.forEach(function (it) { lines.push('• ' + label(it) + ' — ' + it.doer); });
+    }
+    sec('🔴', 'Trễ hạn', g.late);
+    sec('🟠', 'Hạn hôm nay', g.today);
+    sec('🟡', 'Hạn ngày mai', g.tmr);
+    sec('🔵', 'Chờ duyệt', g.review);
+    sec('⏸', 'Delay', g.wait);
+    var open = Object.keys(per).reduce(function (n, k) { return n + per[k]; }, 0);
+    if (!g.late.length && !g.today.length && !g.tmr.length && !g.review.length && !g.wait.length) lines.push('', open ? '✅ Không có việc trễ hay tới hạn hôm nay, ngày mai.' : '✅ Team chưa có việc nào đang mở.');
+    if (open) lines.push('', 'Đang mở ' + open + ' việc: ' + Object.keys(per).filter(function (k) { return per[k]; }).map(function (k) { return k + ' ' + per[k]; }).join(' · '));
+    if (g.review.length) lines.push('', 'Gõ /dagiao để duyệt.');
+    return lines.join('\n');
+  }
+
   /** Nhắc chiều: việc hạn hôm nay chưa xong / chưa gửi duyệt. */
   function afternoon(items, today) {
     var by = {};
@@ -241,7 +276,7 @@
   var api = {
     COLS: COLS, C: C, ST: ST, OPEN: OPEN, noAccent: noAccent, statusOf: statusOf, findPerson: findPerson, parseDue: parseDue, parseAssign: parseAssign,
     addDays: addDays, dayDiff: dayDiff, weekday: weekday, rowToItem: rowToItem, itemToTask: itemToTask, morning: morning, afternoon: afternoon,
-    weekly: weekly, buttons: buttons, canSet: canSet, card: card, label: label
+    weekly: weekly, team: team, buttons: buttons, canSet: canSet, card: card, label: label
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.MktBot = api;

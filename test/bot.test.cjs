@@ -65,6 +65,14 @@ test('nhắc buổi sáng: trễ, hôm nay, mai, lâu chưa cập nhật, chờ 
   const pm = B.afternoon(items, TODAY);
   assert.deepEqual(pm.map((o) => o.to), ['Tiên']);
   assert.match(B.weekly(items, TODAY, ['Tiên', 'Diệu', 'Lợi']), /Tiên: xong 0 · đang mở 2 · 🔴 trễ 1/);
+  const team = B.team(items, TODAY, ['Tiên', 'Diệu', 'Lợi', 'Bảo']);
+  assert.match(team, /Trễ hạn \(1\):\n• #1 Việc 1 \(hạn 08\/12\) — Tiên\n/);
+  assert.match(team, /Hạn hôm nay \(1\):\n• #2 .* — Tiên/);
+  assert.match(team, /Hạn ngày mai \(1\):\n• #3 .* — Diệu/);
+  assert.match(team, /Chờ duyệt \(1\):\n• #5 .* — Lợi/);
+  assert.match(team, /Đang mở 5 việc: Tiên 2 · Diệu 2 · Lợi 1/);
+  assert.doesNotMatch(team, /Bảo/);
+  assert.match(B.team([], TODAY, ['Tiên']), /chưa có việc nào đang mở/);
 });
 
 test('nút và quyền đổi trạng thái', () => {

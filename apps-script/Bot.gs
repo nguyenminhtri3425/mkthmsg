@@ -12,6 +12,7 @@
  * Script Properties:
  *   TG_TOKEN   Bắt buộc. Token từ @BotFather. Chỉ dán ở đây, không dán vào code, chat hay Sheet.
  *   TG_BOSS    Tên trưởng phòng (mặc định "Linh"): duyệt được mọi việc, nhận tổng kết tuần.
+ *   TG_TOMTAT  "khong" để tắt tin tóm tắt cả team mỗi sáng gửi trưởng phòng (mặc định bật).
  *   TG_DAYS    Ngày gửi nhắc, 0 = CN … 6 = T7. Mặc định "1-6" (T2–T7); "1-5" = bỏ thứ Bảy.
  *   TG_HOURS   Khung giờ nhắc, ví dụ "7-16".
  *   TG_STALE   Số ngày không cập nhật thì hỏi lại (mặc định 2).
@@ -400,7 +401,12 @@ function botNhac() {
 
   if (h >= hours[0] && onceToday_('sang')) {
     pushDashboard_(items, 'Tele'); // đồng bộ lại toàn bộ mỗi sáng
-    MktBot.morning(items, today, { staleDays: +cfg_('TG_STALE', 2) }).forEach(function (r) { sendTo_(r.to, r.text); });
+    var tomTat = String(cfg_('TG_TOMTAT', 'co')).toLowerCase() !== 'khong';
+    MktBot.morning(items, today, { staleDays: +cfg_('TG_STALE', 2) }).forEach(function (r) {
+      if (tomTat && r.kind === 'giao' && r.to === boss_()) return; // trưởng phòng đã có bản tóm tắt cả team
+      sendTo_(r.to, r.text);
+    });
+    if (tomTat) sendTo_(boss_(), MktBot.team(items, today, people_().map(function (p) { return p.name; })));
   }
   if (h >= 14 && onceToday_('chieu')) {
     MktBot.afternoon(items, today).forEach(function (r) { sendTo_(r.to, r.text); });

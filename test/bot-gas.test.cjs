@@ -183,7 +183,11 @@ test('bot: cài đặt, kết nối, giao việc, gửi duyệt, duyệt, nhắc
   const dieu = E.toChat(E.sent, 'Diệu').map((m) => m.text).join('\n');
   assert.match(dieu, /Việc mới từ Hương \(ghi trên Sheet\)/);
   assert.match(dieu, /Trễ hạn:\n• #3 In standee/);
-  assert.match(E.toChat(E.sent, 'Linh').map((m) => m.text).join('\n'), /Đang trễ:\n• #2 .* — Tiên/);
+  const linh = E.toChat(E.sent, 'Linh').map((m) => m.text);
+  assert.equal(linh.length, 1); // chỉ 1 tin tóm tắt cả team, không gửi thêm tin "việc đã giao"
+  assert.match(linh[0], /Tình hình team sáng 11\/12[\s\S]*Trễ hạn \(2\):\n• #2 .* — Tiên\n• #3 .* — Diệu/);
+  // Hương (người giao, không phải trưởng phòng) vẫn nhận tin việc mình giao đang trễ
+  assert.match(E.toChat(E.sent, 'Hương').map((m) => m.text).join('\n'), /Đang trễ:\n• #3 .* — Diệu/);
   assert.ok(E.state().months['2026-12'].some((x) => x.id === 'viec-3' && x.by === 'Hương'));
   // chạy lại trong giờ: không gửi trùng
   E.setNow('2026-12-11T01:05:00Z'); E.sent.length = 0; E.run('botNhac()');

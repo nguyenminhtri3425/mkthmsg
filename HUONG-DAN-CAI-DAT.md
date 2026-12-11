@@ -60,7 +60,7 @@ Sửa code xong: **Triển khai → Quản lý các bản triển khai → Chỉ
 | `NGUON` | Để trống = dashboard **chỉ tính việc ở tab `Việc`** (giao qua Telegram + thêm tay). Ghi `tat-ca` để đọc thêm Content / Design Order / Workplan. |
 | `API_TOKEN` | Chỉ khi mở dashboard từ trang ngoài (GitHub Pages) thay vì URL Web App. |
 | `TG_TOKEN` | Bot Telegram nhắc việc (mục 7). Dán token **vào đây**, không dán vào chat hay code. |
-| `TG_BOSS`, `TG_DAYS`, `TG_HOURS`, `TG_STALE` | Tùy chỉnh bot (mục 7). |
+| `TG_BOSS`, `TG_DAYS`, `TG_HOURS`, `TG_STALE`, `TG_TOMTAT` | Tùy chỉnh bot (mục 7). |
 
 ## 5b. Tự cập nhật (không cần bấm làm mới)
 
@@ -108,7 +108,7 @@ Bấm link tham gia → **Start** → chọn đúng tên mình. Xong. Ai chọn 
 
 | Lúc | Nhắc gì |
 |---|---|
-| 7:00 | Mỗi người: việc trễ, hạn hôm nay, hạn mai, việc ≥ 2 ngày chưa cập nhật. Người giao: việc đang chờ duyệt, việc đang trễ. |
+| 7:00 | Mỗi người: việc trễ, hạn hôm nay, hạn mai, việc ≥ 2 ngày chưa cập nhật. Người giao: việc đang chờ duyệt, việc đang trễ. Trưởng phòng: **tóm tắt cả team** (trễ hạn, hạn hôm nay, hạn mai, chờ duyệt, delay, số việc đang mở của từng người). |
 | 14:00 | Việc hạn hôm nay chưa xong. |
 | Thứ Sáu 15:00 | Tổng kết tuần gửi trưởng phòng. |
 
@@ -116,7 +116,7 @@ Nhắc từ thứ Hai đến thứ Bảy.
 
 Dashboard **chỉ tính việc ở tab `Việc`** (giao qua bot + thêm tay). Các tab Content / Design Order / Workplan vẫn để nguyên trên Sheet nhưng dashboard không đọc (đổi bằng `NGUON` = `tat-ca`).
 
-Tùy chỉnh trong Thuộc tính tập lệnh: `TG_DAYS` (ngày nhắc, mặc định `1-6` = T2–T7; `1-5` = bỏ thứ Bảy), `TG_HOURS` (mặc định `7-16`), `TG_STALE` (số ngày chưa cập nhật thì hỏi lại, mặc định 2), `TG_BOSS`.
+Tùy chỉnh trong Thuộc tính tập lệnh: `TG_DAYS` (ngày nhắc, mặc định `1-6` = T2–T7; `1-5` = bỏ thứ Bảy), `TG_HOURS` (mặc định `7-16`), `TG_STALE` (số ngày chưa cập nhật thì hỏi lại, mặc định 2), `TG_BOSS`, `TG_TOMTAT` (`khong` = tắt tóm tắt cả team buổi sáng).
 
 ### Khi cần
 

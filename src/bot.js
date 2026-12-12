@@ -155,9 +155,11 @@
     opts = opts || {};
     var stale = opts.staleDays || 2, by = {}, boss = {};
     function add(map, name, key, it) { var o = map[name] = map[name] || { late: [], today: [], tmr: [], stale: [], review: [] }; o[key].push(it); }
+    var rest = {};
     items.forEach(function (it) {
       if (!OPEN[it.s]) return;
       if (it.s === 'review') { if (it.by && it.by !== it.doer) add(boss, it.by, 'review', it); return; }
+      (rest[it.doer] = rest[it.doer] || []).push(it);
       if (it.due && it.due < today) { add(by, it.doer, 'late', it); if (it.by && it.by !== it.doer) add(boss, it.by, 'late', it); return; }
       if (it.due === today) { add(by, it.doer, 'today', it); return; }
       if (it.due === addDays(today, 1)) { add(by, it.doer, 'tmr', it); return; }
@@ -165,14 +167,20 @@
       if (/^\d{4}-\d{2}-\d{2}$/.test(upd) && dayDiff(upd, today) >= stale) add(by, it.doer, 'stale', it);
     });
     var out = [];
+    Object.keys(rest).forEach(function (name) { if (!by[name]) by[name] = { late: [], today: [], tmr: [], stale: [], review: [] }; });
     Object.keys(by).forEach(function (name) {
       var o = by[name], lines = ['☀️ Chào buổi sáng ' + name + '!'];
+      var shown = o.late.concat(o.today, o.tmr, o.stale);
+      var others = (rest[name] || []).filter(function (it) { return shown.indexOf(it) < 0; })
+        .sort(function (a, b) { return (a.due || '9999') < (b.due || '9999') ? -1 : (a.due || '9999') > (b.due || '9999') ? 1 : 0; });
+      if (!shown.length) lines.push('', '✅ Hôm nay không có việc trễ hay tới hạn.');
       if (o.late.length) lines.push('', '🔴 Trễ hạn:'); o.late.forEach(function (it) { lines.push('• ' + label(it)); });
       if (o.today.length) lines.push('', '🟠 Hạn hôm nay:'); o.today.forEach(function (it) { lines.push('• ' + label(it)); });
       if (o.tmr.length) lines.push('', '🟡 Hạn ngày mai:'); o.tmr.forEach(function (it) { lines.push('• ' + label(it)); });
       if (o.stale.length) lines.push('', '⏳ ' + stale + ' ngày chưa cập nhật, việc tới đâu rồi?'); o.stale.forEach(function (it) { lines.push('• ' + label(it)); });
+      if (others.length) lines.push('', shown.length ? '📋 Việc khác đang mở:' : '📋 Việc đang mở:'); others.forEach(function (it) { lines.push('• ' + label(it)); });
       lines.push('', 'Gõ /viec để cập nhật trạng thái.');
-      out.push({ to: name, kind: 'sang', text: lines.join('\n'), ids: o.late.concat(o.today, o.tmr, o.stale).map(function (it) { return it.id; }) });
+      out.push({ to: name, kind: 'sang', text: lines.join('\n'), ids: shown.concat(others).map(function (it) { return it.id; }) });
     });
     Object.keys(boss).forEach(function (name) {
       var o = boss[name], lines = ['📋 Việc ' + name + ' đã giao:'];

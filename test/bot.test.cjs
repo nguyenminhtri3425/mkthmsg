@@ -62,6 +62,11 @@ test('nhắc buổi sáng: trễ, hôm nay, mai, lâu chưa cập nhật, chờ 
   assert.deepEqual(get('Diệu', 'sang').ids, ['3', '4']);
   assert.deepEqual(get('Linh', 'giao').ids, ['5', '1']);
   assert.equal(get('Lợi', 'sang'), undefined); // việc xong không nhắc, việc chờ duyệt nhắc người giao
+  // không có việc gấp vẫn nhận tin sáng, kèm danh sách việc đang mở
+  const calm = B.morning([it('7', 'Bảo', 'Bảo', '2026-12-25', 'doing', '2026-12-10'), it('8', 'Bảo', 'Bảo', null, 'todo', '2026-12-10')], TODAY);
+  assert.equal(calm.length, 1);
+  assert.match(calm[0].text, /không có việc trễ hay tới hạn[\s\S]*Việc đang mở:\n• #7 Việc 7 \(hạn 25\/12\)\n• #8 Việc 8/);
+  assert.match(get('Tiên', 'sang').text, /Trễ hạn:\n• #1[\s\S]*Hạn hôm nay:\n• #2/);
   const pm = B.afternoon(items, TODAY);
   assert.deepEqual(pm.map((o) => o.to), ['Tiên']);
   assert.match(B.weekly(items, TODAY, ['Tiên', 'Diệu', 'Lợi']), /Tiên: xong 0 · đang mở 2 · 🔴 trễ 1/);

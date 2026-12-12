@@ -108,7 +108,7 @@ Bấm link tham gia → **Start** → chọn đúng tên mình. Xong. Ai chọn 
 
 | Lúc | Nhắc gì |
 |---|---|
-| 7:00 | Mỗi người: việc trễ, hạn hôm nay, hạn mai, việc ≥ 2 ngày chưa cập nhật. Người giao: việc đang chờ duyệt, việc đang trễ. Trưởng phòng: **tóm tắt cả team** (trễ hạn, hạn hôm nay, hạn mai, chờ duyệt, delay, số việc đang mở của từng người). |
+| 7:00 | Mỗi người có việc đang mở: việc trễ, hạn hôm nay, hạn mai, việc ≥ 2 ngày chưa cập nhật, và danh sách việc đang mở còn lại. Người giao: việc đang chờ duyệt, việc đang trễ. Trưởng phòng: **tóm tắt cả team** (trễ hạn, hạn hôm nay, hạn mai, chờ duyệt, delay, số việc đang mở của từng người). |
 | 14:00 | Việc hạn hôm nay chưa xong. |
 | Thứ Sáu 15:00 | Tổng kết tuần gửi trưởng phòng. |
 
